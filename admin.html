@@ -34,6 +34,11 @@ th{color:#bcb3d0;font-weight:650}
 .key{margin-top:10px;padding:12px;border-radius:10px;background:#0d0d16;border:1px solid #59466f;color:#f8d98e;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
 .hidden{display:none}
 .footer{font-size:11px;color:#817993;text-align:center;padding:16px}
+.quicknav{position:sticky;top:0;z-index:5;background:#100e19ee;backdrop-filter:blur(12px);border:1px solid #39304f;border-radius:14px;padding:8px;margin:0 0 14px;display:flex;gap:6px;overflow-x:auto}
+.quicknav a{white-space:nowrap;text-decoration:none;color:#eee7ff;background:#30283f;border:1px solid #51476a;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.toolbar input{max-width:340px}
 @media(max-width:520px){body{padding:12px}.card{padding:14px}.brand{margin-bottom:14px}}
 </style>
 </head>
@@ -46,6 +51,7 @@ th{color:#bcb3d0;font-weight:650}
 <div class="sub">Private License Administration · Owner access only</div>
 </div>
 </header>
+<nav class="quicknav"><a href="#createLicense">+ License</a><a href="#licenseRecords">License Records</a><a href="#paymentManagement">Payments</a><a href="#purchaseSettings">Purchase Settings</a></nav>
 
 <section class="card">
 <h2>Secure connection</h2>
@@ -67,7 +73,7 @@ th{color:#bcb3d0;font-weight:650}
 <div id="message" class="message" role="status"></div>
 </section>
 
-<section class="card">
+<section class="card" id="createLicense">
 <h2>Create new license</h2>
 <div class="grid">
 <div><label>Customer name</label><input id="name" placeholder="Customer name"></div>
@@ -87,11 +93,9 @@ th{color:#bcb3d0;font-weight:650}
 <div class="note">Copy a newly created key and store it securely. The dashboard displays it only in this session.</div>
 </section>
 
-<section class="card">
-<div class="row" style="justify-content:space-between">
-<h2 style="margin:0">License records</h2>
-<button class="secondary" onclick="loadLicenses()">Refresh list</button>
-</div>
+<section class="card" id="licenseRecords">
+<div class="sectionhead"><h2 style="margin:0">License records</h2><button class="secondary" onclick="loadLicenses()">Refresh list</button></div>
+<div class="toolbar"><input id="licenseSearch" type="search" placeholder="नाम, मोबाइल या प्लान खोजें" oninput="renderLicenseRows()"><span class="note" id="licenseCount">Connect करके रिकॉर्ड लोड करें।</span></div>
 <div class="tablewrap">
 <table>
 <thead>
@@ -100,6 +104,7 @@ th{color:#bcb3d0;font-weight:650}
 <tbody id="rows"><tr><td colspan="5">Connect to load license records.</td></tr></tbody>
 </table>
 </div>
+<div class="row"><button class="secondary" id="loadMoreLicenses" onclick="showMoreLicenses()" style="display:none">Load more</button></div>
 </section>
 
 <section class="card" id="historyCard" style="display:none">
@@ -122,16 +127,19 @@ th{color:#bcb3d0;font-weight:650}
 
 
 <section class="card" id="paymentManagement">
- <div class="row" style="justify-content:space-between"><h2 style="margin:0">Payment Management</h2><button class="secondary" onclick="loadPayments()">Refresh payments</button></div>
- <p class="note">Approve करने से पहले PhonePe/बैंक में वास्तविक भुगतान की पुष्टि करें। केवल स्क्रीनशॉट देखकर Approve न करें। Approve करने पर एक नया INACTIVE लाइसेंस बनेगा।</p>
+ <div class="sectionhead"><h2 style="margin:0">Payment Management</h2><button class="secondary" onclick="loadPayments()">Refresh</button></div>
+ <p class="note">पहले केवल Pending Requests दिखेंगी। Approve से पहले PhonePe/बैंक में वास्तविक भुगतान की पुष्टि करें। Approve करने पर नया INACTIVE लाइसेंस बनेगा।</p>
+ <div class="toolbar"><button id="pendingPaymentsBtn" onclick="setPaymentView('pending')">Pending Requests</button><button class="secondary" id="paymentHistoryBtn" onclick="setPaymentView('history')">Payment History</button><span class="note" id="paymentCount"></span></div>
  <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Plan / Amount</th><th>Request</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5">Connect करके Payment Requests लोड करें।</td></tr></tbody></table></div>
- <div id="paymentMessage" class="message" role="status"></div>
- <div id="paymentKey" class="key hidden"></div>
- <div class="note">Payment History इसी सूची में रहेगी। पुराने अनुरोध हटाए नहीं जाएंगे।</div>
+ <div class="row"><button class="secondary" id="loadMorePayments" onclick="showMorePayments()" style="display:none">Load more</button></div>
+ <div id="paymentMessage" class="message" role="status"></div><div id="paymentKey" class="key hidden"></div>
+ <div class="note">पुराने अनुरोध सुरक्षित रहेंगे। History खोलने पर ही पुराने रिकॉर्ड दिखेंगे।</div>
 </section>
 
 <section class="card" id="purchaseSettings">
-<h2>Purchase Page Settings</h2>
+<div class="sectionhead"><h2 style="margin:0">Purchase Page Settings</h2><button class="secondary" id="togglePurchaseSettings" onclick="togglePurchaseSettings()">Open settings</button></div>
+<div id="purchaseSettingsBody" style="display:none">
+
 <p class="note">ये सेटिंग्स Purchase Page पर दिखेंगी। Save करने पर TEST Worker में सुरक्षित होंगी। Production पर कोई बदलाव नहीं होगा।</p>
 <div class="grid">
 <div><label>6 महीने की सामान्य कीमत (₹)</label><input id="p6Regular" type="number" min="0" step="1"></div>
@@ -155,6 +163,7 @@ th{color:#bcb3d0;font-weight:650}
 </div>
 <div id="purchaseMessage" class="message" role="status"></div>
 <div class="note">QR URL खाली रखने पर Purchase Page पर placeholder दिखेगा। अभी कोई payment या license अपने-आप approve नहीं होगा।</div>
+</div>
 </section>
 
 <div class="footer">RAJ Sampler · Private owner dashboard · Keep your Admin Token confidential</div>
@@ -197,6 +206,7 @@ async function api(path,body={},method='POST'){
 }
 
 let currentHistoryLicense='';
+let allLicenseRows=[]; let licenseLimit=10; let allPaymentRows=[]; let paymentLimit=10; let paymentView='pending';
 
 function esc(v){
   return String(v??'').replace(/[&<>"']/g,c=>({
@@ -214,7 +224,18 @@ async function loadLicenses(){
     const d=await api('/admin/list');
     await loadPayments();
 
-    $('rows').innerHTML=(d.licenses||[]).map(x=>`
+    allLicenseRows=d.licenses||[]; licenseLimit=10; renderLicenseRows();
+    say('Loaded '+(d.licenses||[]).length+' license record(s).');
+    await loadPurchaseSettings();
+  }catch(e){
+    say('Connection error: '+e.message);
+  }
+}
+
+function renderLicenseRows(){
+ const q=($('licenseSearch')?.value||'').trim().toLowerCase();
+ const filtered=allLicenseRows.filter(x=>[x.customer_name,x.customer_phone,x.plan,x.status].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('rows').innerHTML=filtered.slice(0,licenseLimit).map(x=>`
       <tr>
         <td>
           <b>${esc(x.customer_name||'—')}</b><br>
@@ -236,14 +257,11 @@ async function loadLicenses(){
           <button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button>
         </td>
       </tr>
-    `).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
-
-    say('Loaded '+(d.licenses||[]).length+' license record(s).');
-    await loadPurchaseSettings();
-  }catch(e){
-    say('Connection error: '+e.message);
-  }
+    `).join('')||'<tr><td colspan="5">कोई रिकॉर्ड नहीं मिला।</td></tr>';
+ $('licenseCount').textContent='कुल '+filtered.length+' रिकॉर्ड';
+ $('loadMoreLicenses').style.display=filtered.length>licenseLimit?'inline-block':'none';
 }
+function showMoreLicenses(){licenseLimit+=10;renderLicenseRows();}
 
 async function createLicense(){
   try{
@@ -416,6 +434,7 @@ async function resetDevice(id){
   }
 }
 
+function togglePurchaseSettings(){const box=$('purchaseSettingsBody');const open=box.style.display==='none';box.style.display=open?'block':'none';$('togglePurchaseSettings').textContent=open?'Close settings':'Open settings';}
 async function loadPurchaseSettings(){
   const out=$('purchaseMessage');
   try{
@@ -473,19 +492,28 @@ $('pBrandLogoFile')?.addEventListener('change',async()=>{const file=$('pBrandLog
 function showPurchaseQrPreview(src){const box=$('pQrPreview');if(!box)return;box.innerHTML='';if(!src)return;const img=document.createElement('img');img.src=src;img.alt='PhonePe QR preview';img.style.cssText='max-width:180px;max-height:180px;object-fit:contain;border:1px solid #65532f;border-radius:10px;padding:5px;background:#fff';box.appendChild(img);}
 $('pQrFile')?.addEventListener('change',async()=>{const file=$('pQrFile').files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024){$('purchaseMessage').textContent='QR फोटो PNG/JPG/WebP हो और 300 KB से छोटी हो।';$('pQrFile').value='';return;}try{showPurchaseQrPreview(await fileToDataUrl(file));$('pQr').value='';}catch{$('purchaseMessage').textContent='QR फोटो पढ़ने में समस्या हुई।';}});
 
+function setPaymentView(view){paymentView=view;paymentLimit=10;renderPayments();}
+function showMorePayments(){paymentLimit+=10;renderPayments();}
+function renderPayments(){
+ const rows=allPaymentRows.filter(x=>paymentView==='pending'?x.status==='PENDING':x.status!=='PENDING');
+ $('pendingPaymentsBtn').className=paymentView==='pending'?'':'secondary';
+ $('paymentHistoryBtn').className=paymentView==='history'?'':'secondary';
+ $('paymentCount').textContent=(paymentView==='pending'?'Pending: ':'History: ')+rows.length;
+ $('paymentRows').innerHTML=rows.length?rows.slice(0,paymentLimit).map(x=>{
+  const status=esc(x.status);
+  const actions=x.status==='PENDING'
+   ? '<button onclick="reviewPayment(\''+esc(x.id)+'\',\'APPROVED\')">Verify & Approve</button><button class="danger" onclick="reviewPayment(\''+esc(x.id)+'\',\'REJECTED\')">Reject</button>'
+   : (x.license_id?'License: '+esc(x.license_id):'—');
+  return '<tr><td>'+esc(x.customer_name)+'<br><span class="note">'+esc(x.customer_mobile)+'</span></td><td>'+esc(x.plan_label)+'<br>₹'+esc(x.amount)+'</td><td>'+esc(x.id)+'<br><span class="note">'+esc(x.created_at)+'</span></td><td><span class="status">'+status+'</span></td><td>'+actions+'</td></tr>';
+ }).join(''):'<tr><td colspan="5">'+(paymentView==='pending'?'कोई Pending Request नहीं है।':'अभी कोई Payment History नहीं है।')+'</td></tr>';
+ $('loadMorePayments').style.display=rows.length>paymentLimit?'inline-block':'none';
+}
 async function loadPayments(){
  try{
   $('paymentMessage').textContent='Payment records लोड हो रहे हैं…';
   const d=await api('/admin/payments',{},'GET');
-  const rows=d.payments||[];
-  $('paymentRows').innerHTML=rows.length?rows.map(x=>{
-   const status=esc(x.status);
-   const actions=x.status==='PENDING'
-    ? '<button onclick="reviewPayment(\''+esc(x.id)+'\',\'APPROVED\')">Verify & Approve</button><button class="danger" onclick="reviewPayment(\''+esc(x.id)+'\',\'REJECTED\')">Reject</button>'
-    : (x.license_id?'License: '+esc(x.license_id):'—');
-   return '<tr><td>'+esc(x.customer_name)+'<br><span class="note">'+esc(x.customer_mobile)+'</span></td><td>'+esc(x.plan_label)+'<br>₹'+esc(x.amount)+'</td><td>'+esc(x.id)+'<br><span class="note">'+esc(x.created_at)+'</span></td><td><span class="status">'+status+'</span></td><td>'+actions+'</td></tr>';
-  }).join(''):'<tr><td colspan="5">अभी कोई Payment Request नहीं है।</td></tr>';
-  $('paymentMessage').textContent='कुल अनुरोध: '+rows.length;
+  allPaymentRows=d.payments||[];renderPayments();
+  $('paymentMessage').textContent='Payment records सुरक्षित रूप से लोड हुए।';
  }catch(e){$('paymentMessage').textContent='Payment list error: '+e.message;}
 }
 async function reviewPayment(id,action){
