@@ -14,6 +14,7 @@
 <section class="section"><div class="heading"><span class="num">3</span><div><h2>PhonePe से भुगतान करें</h2><p>सही राशि का भुगतान करके स्क्रीनशॉट भेजें</p></div></div><div class="paygrid"><div class="qr" id="qrbox"><div><b>OFFICIAL PHONEPE QR</b>QR कोड Admin Settings से जोड़ा जाएगा।<p class="muted">असली QR उपलब्ध होने तक भुगतान न करें।</p></div></div><div><ol class="steps"><li>अपना प्लान और ग्राहक जानकारी भरें।</li><li>ऊपर दिए गए आधिकारिक QR से भुगतान करें।</li><li>भुगतान का स्क्रीनशॉट WhatsApp पर भेजें।</li><li>Owner भुगतान की पुष्टि करके लाइसेंस जारी करेगा।</li></ol><div class="safe">🔒 <b>महत्वपूर्ण:</b> स्क्रीनशॉट भेजने से लाइसेंस अपने-आप जारी नहीं होगा। भुगतान की पुष्टि Owner द्वारा की जाएगी।</div><button class="btn" id="wa" disabled>WhatsApp पर भुगतान विवरण भेजें →</button><p class="muted" id="waHint">WhatsApp नंबर Admin Settings में जोड़ने के बाद बटन सक्रिय होगा।</p></div></div></section>
 <section class="section"><div class="heading"><span class="num">4</span><div><h2>सहायता और संपर्क</h2><p>किसी भी सहायता के लिए आधिकारिक संपर्क</p></div></div><div class="contactgrid"><div class="contact"><small>HELP LINE</small><strong id="helpLine">Admin Settings में जोड़ा जाएगा</strong></div><div class="contact"><small>WHATSAPP SUPPORT</small><strong id="waText">Admin Settings में जोड़ा जाएगा</strong></div><div class="contact"><small>SUPPORT EMAIL</small><strong id="supportEmail">Admin Settings में जोड़ा जाएगा</strong></div></div></section>
 <footer class="footer"><strong>RAJ SAMPLER</strong><br>Official License Purchase Portal<br>© RAJ Sampler. All rights reserved.</footer></main>
+<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input id="websiteTrap" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
 <script>
 const WORKER_URL="https://raj-sampler-test.rajeshmeena-rm262.workers.dev";
 const $=id=>document.getElementById(id);
@@ -42,7 +43,6 @@ function applySettings(s){
  $("wa").disabled=!valid;
  $("waHint").textContent=valid?"WhatsApp खुलेगा। भुगतान का स्क्रीनशॉट चैट में अटैच करें।":"WhatsApp नंबर Admin Settings में जोड़ने के बाद बटन सक्रिय होगा।";
 }
-<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label>Leave this field empty<input id="websiteTrap" name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
 async function loadSettings(){
  try{const response=await fetch(WORKER_URL+"/purchase-settings",{method:"GET",cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(!data.success||!data.settings)throw new Error("Settings response invalid");applySettings(data.settings);$("settingsStatus").textContent="Admin Panel से कीमतें और संपर्क जानकारी अपडेट हुई हैं।";}
  catch(error){$("settingsStatus").textContent="Settings अभी लोड नहीं हुईं। दिख रही कीमतें केवल अस्थायी डिफ़ॉल्ट हैं; भुगतान से पहले संपर्क विवरण की पुष्टि करें।";$("wa").disabled=true;}
