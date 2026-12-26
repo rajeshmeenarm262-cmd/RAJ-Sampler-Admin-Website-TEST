@@ -233,6 +233,11 @@ async function api(path,body={},method='POST'){
 let currentHistoryLicense='';
 let allLicenseRows=[]; let licenseLimit=10; let allPaymentRows=[]; let paymentLimit=10; let paymentView='pending';
 
+function safeId(v){
+  const id=String(v??'');
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)?id:'';
+}
+
 function esc(v){
   return String(v??'').replace(/[&<>"']/g,c=>({
     '&':'&amp;',
@@ -273,13 +278,13 @@ function renderLicenseRows(){
         <td>${Number(x.active_devices||0)}</td>
         <td>${esc(x.expires_at||'Lifetime')}</td>
         <td>
-          <button class="danger" onclick="revoke('${esc(x.id)}')">Revoke</button>
-          <button class="secondary" onclick="resetDevice('${esc(x.id)}')">Reset phone</button>
-          <button class="secondary" onclick="rotateKey('${esc(x.id)}')">Replace key</button>
-          <button class="secondary" onclick="showHistory('${esc(x.id)}')">History</button>
-          <button class="secondary" onclick="showRenewalHistory('${esc(x.id)}')">Renewals</button>
-          <button class="secondary" onclick="renewLicense('${esc(x.id)}')">Renew</button>
-          <button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button>
+          <button class="danger" onclick="revoke('${safeId(x.id)}')">Revoke</button>
+          <button class="secondary" onclick="resetDevice('${safeId(x.id)}')">Reset phone</button>
+          <button class="secondary" onclick="rotateKey('${safeId(x.id)}')">Replace key</button>
+          <button class="secondary" onclick="showHistory('${safeId(x.id)}')">History</button>
+          <button class="secondary" onclick="showRenewalHistory('${safeId(x.id)}')">Renewals</button>
+          <button class="secondary" onclick="renewLicense('${safeId(x.id)}')">Renew</button>
+          <button class="danger" onclick="deleteLicense('${safeId(x.id)}')">Delete</button>
         </td>
       </tr>
     `).join('')||'<tr><td colspan="5">कोई रिकॉर्ड नहीं मिला।</td></tr>';
@@ -392,7 +397,7 @@ async function showHistory(id){
 
     $('historyRows').innerHTML=(d.history||[]).map(x=>`
       <tr>
-        <td><input type="checkbox" class="historyCheck" value="${esc(x.id)}"></td>
+        <td><input type="checkbox" class="historyCheck" value="${safeId(x.id)}"></td>
         <td>${esc(x.verified_at||'—')}</td>
         <td>${esc(x.result||'—')}</td>
         <td>${esc(x.device_id_hash||'—')}</td>
@@ -527,9 +532,9 @@ function renderPayments(){
  $('paymentRows').innerHTML=rows.length?rows.slice(0,paymentLimit).map(x=>{
   const status=esc(x.status);
   const actions=x.status==='PENDING'
-   ? '<button onclick="reviewPayment(\''+esc(x.id)+'\',\'APPROVED\')">Verify & Approve</button><button class="danger" onclick="reviewPayment(\''+esc(x.id)+'\',\'REJECTED\')">Reject</button>'
+   ? '<button onclick="reviewPayment(\''+safeId(x.id)+'\',\'APPROVED\')">Verify & Approve</button><button class="danger" onclick="reviewPayment(\''+safeId(x.id)+'\',\'REJECTED\')">Reject</button>'
    : (x.license_id?'License: '+esc(x.license_id):'—');
-  return '<tr><td>'+esc(x.customer_name)+'<br><span class="note">'+esc(x.customer_mobile)+'</span></td><td>'+esc(x.plan_label)+'<br>₹'+esc(x.amount)+'</td><td>'+esc(x.id)+'<br><span class="note">'+esc(x.created_at)+'</span></td><td><span class="status">'+status+'</span></td><td>'+actions+'</td></tr>';
+  return '<tr><td>'+esc(x.customer_name)+'<br><span class="note">'+esc(x.customer_mobile)+'</span></td><td>'+esc(x.plan_label)+'<br>₹'+esc(x.amount)+'</td><td>'+safeId(x.id)+'<br><span class="note">'+esc(x.created_at)+'</span></td><td><span class="status">'+status+'</span></td><td>'+actions+'</td></tr>';
  }).join(''):'<tr><td colspan="5">'+(paymentView==='pending'?'कोई Pending Request नहीं है।':'अभी कोई Payment History नहीं है।')+'</td></tr>';
  $('loadMorePayments').style.display=rows.length>paymentLimit?'inline-block':'none';
 }
