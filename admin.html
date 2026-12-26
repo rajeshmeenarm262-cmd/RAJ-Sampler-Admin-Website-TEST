@@ -11,7 +11,7 @@
 body{margin:0;background:radial-gradient(ellipse at top,#30205a 0,#12101d 42%,#090a10 100%);min-height:100vh;padding:22px}
 main{max-width:1080px;margin:auto}
 .brand{display:flex;align-items:center;gap:14px;margin:8px 0 22px}
-.logo{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(135deg,#a855f7,#5b21b6);font-weight:900;font-size:20px;box-shadow:0 8px 30px #7c3aed55}
+.logo{width:54px;height:54px;border-radius:13px;object-fit:contain;background:#101a2a;display:block;box-shadow:0 5px 18px #0008;border:1px solid #d8b45e}
 h1{font-size:clamp(22px,4vw,30px);margin:0;letter-spacing:.3px}
 .sub{color:#b8b1ce;font-size:13px;margin-top:4px}
 .card{background:#171522eF;border:1px solid #39304f;border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
@@ -34,18 +34,47 @@ th{color:#bcb3d0;font-weight:650}
 .key{margin-top:10px;padding:12px;border-radius:10px;background:#0d0d16;border:1px solid #59466f;color:#f8d98e;overflow-wrap:anywhere;font-family:ui-monospace,monospace}
 .hidden{display:none}
 .footer{font-size:11px;color:#817993;text-align:center;padding:16px}
+.quicknav{position:sticky;top:0;z-index:5;background:#100e19ee;backdrop-filter:blur(12px);border:1px solid #39304f;border-radius:14px;padding:8px;margin:0 0 14px;display:flex;gap:6px;overflow-x:auto}
+.quicknav a{white-space:nowrap;text-decoration:none;color:#eee7ff;background:#30283f;border:1px solid #51476a;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.toolbar input{max-width:340px}
 @media(max-width:520px){body{padding:12px}.card{padding:14px}.brand{margin-bottom:14px}}
+/* Readability improvements for Admin Panel */
+body{font-size:15px}
+.sub{font-size:15px}
+h2{font-size:20px}
+label{font-size:14px}
+input,select{font-size:15px}
+button{font-size:15px}
+.note{font-size:14px;line-height:1.65}
+.message{font-size:15px;line-height:1.55}
+table{font-size:14px}
+th,td{padding:12px 10px}
+.status{font-size:12px}
+.footer{font-size:13px}
+.quicknav a{font-size:14px;padding:10px 13px}
+@media(max-width:520px){
+ body{font-size:15px}
+ .sub{font-size:14px}
+ h2{font-size:19px}
+ label{font-size:14px}
+ .note{font-size:14px}
+ .quicknav a{font-size:13px;padding:10px 11px}
+ table{font-size:14px}
+}
 </style>
 </head>
 <body>
 <main>
 <header class="brand">
-<div class="logo">R</div>
+<img class="logo" id="adminBrandLogo" src="logo.jpg" alt="RAJ Sampler original logo">
 <div>
 <h1>RAJ SAMPLER</h1>
 <div class="sub">Private License Administration · Owner access only</div>
 </div>
 </header>
+<nav class="quicknav"><a href="#createLicense">+ License</a><a href="#licenseRecords">License Records</a><a href="#paymentManagement">Payments</a><a href="#purchaseSettings">Purchase Settings</a></nav>
 
 <section class="card">
 <h2>Secure connection</h2>
@@ -67,7 +96,7 @@ th{color:#bcb3d0;font-weight:650}
 <div id="message" class="message" role="status"></div>
 </section>
 
-<section class="card">
+<section class="card" id="createLicense">
 <h2>Create new license</h2>
 <div class="grid">
 <div><label>Customer name</label><input id="name" placeholder="Customer name"></div>
@@ -87,11 +116,9 @@ th{color:#bcb3d0;font-weight:650}
 <div class="note">Copy a newly created key and store it securely. The dashboard displays it only in this session.</div>
 </section>
 
-<section class="card">
-<div class="row" style="justify-content:space-between">
-<h2 style="margin:0">License records</h2>
-<button class="secondary" onclick="loadLicenses()">Refresh list</button>
-</div>
+<section class="card" id="licenseRecords">
+<div class="sectionhead"><h2 style="margin:0">License records</h2><button class="secondary" onclick="loadLicenses()">Refresh list</button></div>
+<div class="toolbar"><input id="licenseSearch" type="search" placeholder="नाम, मोबाइल या प्लान खोजें" oninput="renderLicenseRows()"><span class="note" id="licenseCount">Connect करके रिकॉर्ड लोड करें।</span></div>
 <div class="tablewrap">
 <table>
 <thead>
@@ -100,6 +127,7 @@ th{color:#bcb3d0;font-weight:650}
 <tbody id="rows"><tr><td colspan="5">Connect to load license records.</td></tr></tbody>
 </table>
 </div>
+<div class="row"><button class="secondary" id="loadMoreLicenses" onclick="showMoreLicenses()" style="display:none">Load more</button></div>
 </section>
 
 <section class="card" id="historyCard" style="display:none">
@@ -119,6 +147,48 @@ th{color:#bcb3d0;font-weight:650}
 </div>
 </section>
 
+
+
+<section class="card" id="paymentManagement">
+ <div class="sectionhead"><h2 style="margin:0">Payment Management</h2><button class="secondary" onclick="loadPayments()">Refresh</button></div>
+ <p class="note">पहले केवल Pending Requests दिखेंगी। Approve से पहले PhonePe/बैंक में वास्तविक भुगतान की पुष्टि करें। Approve करने पर नया INACTIVE लाइसेंस बनेगा।</p>
+ <div class="toolbar"><button id="pendingPaymentsBtn" onclick="setPaymentView('pending')">Pending Requests</button><button class="secondary" id="paymentHistoryBtn" onclick="setPaymentView('history')">Payment History</button><span class="note" id="paymentCount"></span></div>
+ <div class="tablewrap"><table><thead><tr><th>Customer</th><th>Plan / Amount</th><th>Request</th><th>Status</th><th>Action</th></tr></thead><tbody id="paymentRows"><tr><td colspan="5">Connect करके Payment Requests लोड करें।</td></tr></tbody></table></div>
+ <div class="row"><button class="secondary" id="loadMorePayments" onclick="showMorePayments()" style="display:none">Load more</button></div>
+ <div id="paymentMessage" class="message" role="status"></div><div id="paymentKey" class="key hidden"></div>
+ <div class="note">पुराने अनुरोध सुरक्षित रहेंगे। History खोलने पर ही पुराने रिकॉर्ड दिखेंगे।</div>
+</section>
+
+<section class="card" id="purchaseSettings">
+<div class="sectionhead"><h2 style="margin:0">Purchase Page Settings</h2><button class="secondary" id="togglePurchaseSettings" onclick="togglePurchaseSettings()">Open settings</button></div>
+<div id="purchaseSettingsBody" style="display:none">
+
+<p class="note">ये सेटिंग्स Purchase Page पर दिखेंगी। Save करने पर TEST Worker में सुरक्षित होंगी। Production पर कोई बदलाव नहीं होगा।</p>
+<div class="grid">
+<div><label>6 महीने की सामान्य कीमत (₹)</label><input id="p6Regular" type="number" min="0" step="1"></div>
+<div><label>6 महीने की ऑफर कीमत (₹)</label><input id="p6Offer" type="number" min="0" step="1"></div>
+<div><label>1 साल की सामान्य कीमत (₹)</label><input id="p12Regular" type="number" min="0" step="1"></div>
+<div><label>1 साल की ऑफर कीमत (₹)</label><input id="p12Offer" type="number" min="0" step="1"></div>
+<div><label>Lifetime सामान्य कीमत (₹)</label><input id="pLifeRegular" type="number" min="0" step="1"></div>
+<div><label>Lifetime ऑफर कीमत (₹)</label><input id="pLifeOffer" type="number" min="0" step="1"></div>
+<div><label>WhatsApp नंबर (country code सहित)</label><input id="pWhatsapp" inputmode="numeric" placeholder="91XXXXXXXXXX"></div>
+<div><label>Help Line</label><input id="pHelpLine"></div>
+<div><label>Support Email</label><input id="pEmail" type="email"></div>
+<div><label>RAJ Sampler Logo Upload (PNG/JPG/WebP, अधिकतम 300 KB)</label><input id="pBrandLogoFile" type="file" accept="image/png,image/jpeg,image/webp"><div id="pBrandLogoPreview" style="margin-top:10px"></div></div>
+<div><label>PhonePe QR Image URL (वैकल्पिक)</label><input id="pQr" type="text" placeholder="https://..."><label style="margin-top:10px">या QR की फोटो यहाँ से चुनें (PNG/JPG/WebP, अधिकतम 300 KB)</label><input id="pQrFile" type="file" accept="image/png,image/jpeg,image/webp"><div id="pQrPreview" style="margin-top:10px"></div></div>
+</div>
+<div class="row" style="margin-top:12px">
+<label style="display:flex;align-items:center;gap:8px;margin:0"><input id="pOfferEnabled" type="checkbox" style="width:auto"> Launch offer चालू रखें</label>
+</div>
+<div class="row" style="margin-top:10px">
+<button class="secondary" onclick="loadPurchaseSettings()">Load settings</button>
+<button onclick="savePurchaseSettings()">Save purchase settings</button>
+</div>
+<div id="purchaseMessage" class="message" role="status"></div>
+<div class="note">QR URL खाली रखने पर Purchase Page पर placeholder दिखेगा। अभी कोई payment या license अपने-आप approve नहीं होगा।</div>
+</div>
+</section>
+
 <div class="footer">RAJ Sampler · Private owner dashboard · Keep your Admin Token confidential</div>
 </main>
 
@@ -133,32 +203,33 @@ function clearToken(){
   $('token').value='';
   $('rows').innerHTML='<tr><td colspan="5">Connect to load license records.</td></tr>';
   $('newkey').classList.add('hidden');
-  say('Token cleared from this page.');
+  $('paymentRows').innerHTML='<tr><td colspan="5">Connect करके Payment Requests लोड करें।</td></tr>'; $('paymentMessage').textContent=''; $('paymentKey').classList.add('hidden'); say('Token cleared from this page.');
 }
 
-async function api(path,body={}){
+async function api(path,body={},method='POST'){
   const base=$('worker').value.trim().replace(/\/+$/,'');
   const token=$('token').value.trim();
 
   if(!base||!token)throw Error('Worker URL and Admin Token are required.');
 
-  const r=await fetch(base+path,{
-    method:'POST',
-    headers:{
-      'Content-Type':'application/json',
-      'X-Admin-Token':token
-    },
-    body:JSON.stringify(body)
-  });
+  const options={
+    method,
+    headers:{'X-Admin-Token':token}
+  };
+  if(method!=='GET'){
+    options.headers['Content-Type']='application/json';
+    options.body=JSON.stringify(body);
+  }
 
+  const r=await fetch(base+path,options);
   const d=await r.json().catch(()=>({error:'Invalid server response'}));
 
   if(!r.ok)throw Error(d.error||('HTTP '+r.status));
-
   return d;
 }
 
 let currentHistoryLicense='';
+let allLicenseRows=[]; let licenseLimit=10; let allPaymentRows=[]; let paymentLimit=10; let paymentView='pending';
 
 function esc(v){
   return String(v??'').replace(/[&<>"']/g,c=>({
@@ -174,8 +245,20 @@ async function loadLicenses(){
   try{
     say('Loading license records…');
     const d=await api('/admin/list');
+    await loadPayments();
 
-    $('rows').innerHTML=(d.licenses||[]).map(x=>`
+    allLicenseRows=d.licenses||[]; licenseLimit=10; renderLicenseRows();
+    say('Loaded '+(d.licenses||[]).length+' license record(s).');
+    await loadPurchaseSettings();
+  }catch(e){
+    say('Connection error: '+e.message);
+  }
+}
+
+function renderLicenseRows(){
+ const q=($('licenseSearch')?.value||'').trim().toLowerCase();
+ const filtered=allLicenseRows.filter(x=>[x.customer_name,x.customer_phone,x.plan,x.status].some(v=>String(v||'').toLowerCase().includes(q)));
+ $('rows').innerHTML=filtered.slice(0,licenseLimit).map(x=>`
       <tr>
         <td>
           <b>${esc(x.customer_name||'—')}</b><br>
@@ -197,13 +280,11 @@ async function loadLicenses(){
           <button class="danger" onclick="deleteLicense('${esc(x.id)}')">Delete</button>
         </td>
       </tr>
-    `).join('')||'<tr><td colspan="5">No licenses found.</td></tr>';
-
-    say('Loaded '+(d.licenses||[]).length+' license record(s).');
-  }catch(e){
-    say('Connection error: '+e.message);
-  }
+    `).join('')||'<tr><td colspan="5">कोई रिकॉर्ड नहीं मिला।</td></tr>';
+ $('licenseCount').textContent='कुल '+filtered.length+' रिकॉर्ड';
+ $('loadMoreLicenses').style.display=filtered.length>licenseLimit?'inline-block':'none';
 }
+function showMoreLicenses(){licenseLimit+=10;renderLicenseRows();}
 
 async function createLicense(){
   try{
@@ -375,6 +456,100 @@ async function resetDevice(id){
     say('Reset failed: '+e.message);
   }
 }
+
+function togglePurchaseSettings(){const box=$('purchaseSettingsBody');const open=box.style.display==='none';box.style.display=open?'block':'none';$('togglePurchaseSettings').textContent=open?'Close settings':'Open settings';}
+async function loadPurchaseSettings(){
+  const out=$('purchaseMessage');
+  try{
+    out.textContent='Loading purchase settings…';
+    const d=await api('/admin/purchase-settings',{},'GET');
+    const s=d.settings||{};
+    $('p6Regular').value=s.sixMonthRegular??499;
+    $('p6Offer').value=s.sixMonthOffer??399;
+    $('p12Regular').value=s.yearlyRegular??899;
+    $('p12Offer').value=s.yearlyOffer??699;
+    $('pLifeRegular').value=s.lifetimeRegular??1499;
+    $('pLifeOffer').value=s.lifetimeOffer??1199;
+    $('pOfferEnabled').checked=s.offerEnabled!==false;
+    $('pWhatsapp').value=s.whatsappNumber||'';
+    $('pHelpLine').value=s.helpLine||'';
+    $('pEmail').value=s.supportEmail||'';
+    $('pQr').value=s.phonePeQrImage||''; $('pQrFile').value=''; showPurchaseQrPreview(s.phonePeQrImage||'');
+    window.currentBrandLogoImage=s.brandLogoImage||''; $('pBrandLogoFile').value=''; showBrandLogoPreview(window.currentBrandLogoImage); if(window.currentBrandLogoImage)$('adminBrandLogo').src=window.currentBrandLogoImage;
+    out.textContent='Settings loaded from TEST Worker.';
+  }catch(e){out.textContent='Load failed: '+e.message;}
+}
+async function savePurchaseSettings(){
+  const out=$('purchaseMessage');
+  const number=id=>Number($(id).value);
+  const settings={
+    sixMonthRegular:number('p6Regular'),sixMonthOffer:number('p6Offer'),
+    yearlyRegular:number('p12Regular'),yearlyOffer:number('p12Offer'),
+    lifetimeRegular:number('pLifeRegular'),lifetimeOffer:number('pLifeOffer'),
+    offerEnabled:$('pOfferEnabled').checked,
+    whatsappNumber:$('pWhatsapp').value.trim(),
+    helpLine:$('pHelpLine').value.trim(),
+    supportEmail:$('pEmail').value.trim(),
+    phonePeQrImage:$('pQr').value.trim(),
+    brandLogoImage:window.currentBrandLogoImage||''
+  };
+  const prices=[settings.sixMonthRegular,settings.sixMonthOffer,settings.yearlyRegular,settings.yearlyOffer,settings.lifetimeRegular,settings.lifetimeOffer];
+  if(prices.some(v=>!Number.isSafeInteger(v)||v<0)){out.textContent='हर कीमत 0 या उससे बड़ी पूरी संख्या होनी चाहिए।';return;}
+  const logoFile=$('pBrandLogoFile').files[0];
+  if(logoFile){if(!['image/png','image/jpeg','image/webp'].includes(logoFile.type)||logoFile.size>300*1024){out.textContent='Logo PNG/JPG/WebP हो और 300 KB से छोटी हो।';return;}try{settings.brandLogoImage=await fileToDataUrl(logoFile);window.currentBrandLogoImage=settings.brandLogoImage;}catch(e){out.textContent='Logo फोटो पढ़ी नहीं जा सकी।';return;}}
+  const qrFile=$('pQrFile').files[0];
+  if(qrFile){if(!['image/png','image/jpeg','image/webp'].includes(qrFile.type)||qrFile.size>300*1024){out.textContent='QR फोटो PNG/JPG/WebP हो और 300 KB से छोटी हो।';return;}try{settings.phonePeQrImage=await fileToDataUrl(qrFile);}catch(e){out.textContent='QR फोटो पढ़ी नहीं जा सकी।';return;}}
+  if(settings.phonePeQrImage&&!/^https:\/\//i.test(settings.phonePeQrImage)&&!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(settings.phonePeQrImage)){out.textContent='QR के लिए HTTPS लिंक या सही image file दें।';return;}
+  if(settings.supportEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.supportEmail)){out.textContent='Support Email सही नहीं है।';return;}
+  try{
+    out.textContent='Saving to TEST Worker…';
+    await api('/admin/purchase-settings',{settings});
+    $('pQrFile').value=''; showPurchaseQrPreview(settings.phonePeQrImage); $('pBrandLogoFile').value=''; showBrandLogoPreview(settings.brandLogoImage); if(settings.brandLogoImage)$('adminBrandLogo').src=settings.brandLogoImage; out.textContent='Purchase settings and shared logo saved in TEST Worker.';
+  }catch(e){out.textContent='Save failed: '+e.message;}
+}
+
+
+function fileToDataUrl(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('File read failed'));reader.readAsDataURL(file);});}
+function showBrandLogoPreview(src){const box=$('pBrandLogoPreview');if(!box)return;box.innerHTML='';if(!src)return;const img=document.createElement('img');img.src=src;img.alt='RAJ Sampler logo preview';img.style.cssText='width:110px;height:110px;object-fit:contain;border:1px solid #a98543;border-radius:16px;background:#101a2a;padding:5px';box.appendChild(img);}
+$('pBrandLogoFile')?.addEventListener('change',async()=>{const file=$('pBrandLogoFile').files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024){$('purchaseMessage').textContent='Logo PNG/JPG/WebP हो और 300 KB से छोटी हो।';$('pBrandLogoFile').value='';return;}try{window.currentBrandLogoImage=await fileToDataUrl(file);showBrandLogoPreview(window.currentBrandLogoImage);$('adminBrandLogo').src=window.currentBrandLogoImage;}catch{$('purchaseMessage').textContent='Logo पढ़ने में समस्या हुई।';}});
+function showPurchaseQrPreview(src){const box=$('pQrPreview');if(!box)return;box.innerHTML='';if(!src)return;const img=document.createElement('img');img.src=src;img.alt='PhonePe QR preview';img.style.cssText='max-width:180px;max-height:180px;object-fit:contain;border:1px solid #65532f;border-radius:10px;padding:5px;background:#fff';box.appendChild(img);}
+$('pQrFile')?.addEventListener('change',async()=>{const file=$('pQrFile').files[0];if(!file)return;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>300*1024){$('purchaseMessage').textContent='QR फोटो PNG/JPG/WebP हो और 300 KB से छोटी हो।';$('pQrFile').value='';return;}try{showPurchaseQrPreview(await fileToDataUrl(file));$('pQr').value='';}catch{$('purchaseMessage').textContent='QR फोटो पढ़ने में समस्या हुई।';}});
+
+function setPaymentView(view){paymentView=view;paymentLimit=10;renderPayments();}
+function showMorePayments(){paymentLimit+=10;renderPayments();}
+function renderPayments(){
+ const rows=allPaymentRows.filter(x=>paymentView==='pending'?x.status==='PENDING':x.status!=='PENDING');
+ $('pendingPaymentsBtn').className=paymentView==='pending'?'':'secondary';
+ $('paymentHistoryBtn').className=paymentView==='history'?'':'secondary';
+ $('paymentCount').textContent=(paymentView==='pending'?'Pending: ':'History: ')+rows.length;
+ $('paymentRows').innerHTML=rows.length?rows.slice(0,paymentLimit).map(x=>{
+  const status=esc(x.status);
+  const actions=x.status==='PENDING'
+   ? '<button onclick="reviewPayment(\''+esc(x.id)+'\',\'APPROVED\')">Verify & Approve</button><button class="danger" onclick="reviewPayment(\''+esc(x.id)+'\',\'REJECTED\')">Reject</button>'
+   : (x.license_id?'License: '+esc(x.license_id):'—');
+  return '<tr><td>'+esc(x.customer_name)+'<br><span class="note">'+esc(x.customer_mobile)+'</span></td><td>'+esc(x.plan_label)+'<br>₹'+esc(x.amount)+'</td><td>'+esc(x.id)+'<br><span class="note">'+esc(x.created_at)+'</span></td><td><span class="status">'+status+'</span></td><td>'+actions+'</td></tr>';
+ }).join(''):'<tr><td colspan="5">'+(paymentView==='pending'?'कोई Pending Request नहीं है।':'अभी कोई Payment History नहीं है।')+'</td></tr>';
+ $('loadMorePayments').style.display=rows.length>paymentLimit?'inline-block':'none';
+}
+async function loadPayments(){
+ try{
+  $('paymentMessage').textContent='Payment records लोड हो रहे हैं…';
+  const d=await api('/admin/payments',{},'GET');
+  allPaymentRows=d.payments||[];renderPayments();
+  $('paymentMessage').textContent='Payment records सुरक्षित रूप से लोड हुए।';
+ }catch(e){$('paymentMessage').textContent='Payment list error: '+e.message;}
+}
+async function reviewPayment(id,action){
+ const promptText=action==='APPROVED'?'क्या आपने PhonePe/बैंक में भुगतान की पुष्टि कर ली है? तभी OK दबाएँ।':'क्या आप इस Payment Request को Reject करना चाहते हैं?';
+ if(!confirm(promptText))return;
+ try{
+  const d=await api('/admin/payment-action',{paymentId:id,action});
+  $('paymentMessage').textContent=action==='APPROVED'?'Payment verified. नया INACTIVE License बनाया गया।':'Payment request rejected.';
+  if(d.licenseKey){$('paymentKey').textContent='नया License Key (ग्राहक को सुरक्षित रूप से भेजें): '+d.licenseKey;$('paymentKey').classList.remove('hidden');}
+  await loadPayments();
+ }catch(e){$('paymentMessage').textContent='Action failed: '+e.message;}
+}
+
 </script>
 </body>
 </html>
